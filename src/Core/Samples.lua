@@ -53,7 +53,12 @@ local RAID = {
 
 local function Me()
     local name = UnitName and UnitName("player") or "You"
-    local _, class = UnitClass and UnitClass("player")
+    -- Not "UnitClass and UnitClass(...)": an `and` keeps only the first value,
+    -- and the class token is the second.
+    local class
+    if UnitClass then
+        class = select(2, UnitClass("player"))
+    end
     return name, class
 end
 

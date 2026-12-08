@@ -28,13 +28,10 @@ local WHITE = "Interface\\Buttons\\WHITE8x8"
 function Display.New()
     local self = setmetatable({}, Display)
 
-    local anchor = CreateFrame("Frame", "PRCBoard", UIParent, "BackdropTemplate")
+    local anchor = CreateFrame("Frame", "PRCBoard", UIParent)
     anchor:SetSize(Leaf.WIDTH, Leaf.FOLDED_HEIGHT)
     anchor:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -240, -160)
     anchor:SetClampedToScreen(true)
-    anchor:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
-    anchor:SetBackdropColor(0, 0, 0, 0)
-    anchor:SetBackdropBorderColor(0, 0, 0, 0)
     self.anchor = anchor
 
     -- While unlocked the whole board is one drag handle: a cover over the

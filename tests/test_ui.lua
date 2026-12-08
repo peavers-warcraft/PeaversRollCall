@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-global, deprecated, duplicate-set-field, missing-fields
 --------------------------------------------------------------------------------
 -- The whole addon, loaded in TOC order against stand-in widgets, and taken
 -- through what a player does: a test roll played to the end, a hover, the
