@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-global, deprecated, duplicate-set-field, missing-fields
 --------------------------------------------------------------------------------
 -- The sources, end to end against a fake client: a Classic roll told through
 -- the loot channel, and a retail roll told through the loot history, each

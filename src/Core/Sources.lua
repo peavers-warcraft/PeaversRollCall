@@ -63,8 +63,8 @@ function Sources.RefreshRoster()
     for _, unit in ipairs(GroupUnits()) do
         if UnitExists(unit) then
             local name = Plain((UnitName(unit)))
-            local _, class = UnitClass(unit)
-            class = Plain(class)
+            local _, token = UnitClass(unit)
+            local class = Plain(token)
             if type(name) == "string" and name ~= "" and name ~= UNKNOWNOBJECT then
                 roster[name] = class or roster[name]
                 rosterList[#rosterList + 1] = name
