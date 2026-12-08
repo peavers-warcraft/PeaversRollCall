@@ -3,7 +3,7 @@
 ## Title: |cff3abdf7Peavers|rRollCall
 ## Notes: See who won every loot roll, and who picked Need, Greed or Pass, at a glance. Each drop is a leaf of a parchment ledger: players down the side, choices across the top, every roll inked in as it lands - party or raid.
 ## Author: Peavers
-## Version: 1.0.2
+## Version: 1.0.3
 
 ## IconTexture: Interface\AddOns\PeaversCommons\src\Media\Icon.tga
 ## Category-enUS: Peavers
