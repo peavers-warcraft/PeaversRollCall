@@ -1,0 +1,15 @@
+# .peavers.yml - Addon metadata for peavers.io website
+
+# Icon to display on website
+iconType: SystemIcon
+
+# CurseForge project ID for download statistics
+curseForgeProjectId: 1861411
+
+# Tags for filtering and categorization
+tags:
+  - loot
+  - raid
+  - dungeons
+  - group
+  - lightweight

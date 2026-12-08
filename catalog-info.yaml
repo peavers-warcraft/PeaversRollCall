@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: PeaversRollCall
+  description: "A World of Warcraft loot roll board. Every drop is a leaf of a parchment ledger - players down the side, Need, Greed and Pass across the top, each roll inked in as it lands and the winner sealed - in party and raid."
+  annotations:
+    github.com/project-slug: peavers-warcraft/PeaversRollCall
+spec:
+  type: library
+  lifecycle: production
+  owner: peavers-warcraft

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll Call ledger mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root {
+	--ink: #2e2114;
+	--sepia: #7a6240;
+	--rule: #b0935c;
+	--paper: #e6d3a3;
+	--wax: #8c1f17;
+	--leaf: #b8892b;
+	--face: "IM Fell English", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+	--caps: "IM Fell English SC", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+	--glide: cubic-bezier(.2, .8, .2, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	background: #0d1518;
+	color: #d9ccb0;
+	font-family: var(--face);
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.page { max-width: 980px; margin: 0 auto; padding: 28px 20px 40px; }
+
+h1 { margin: 0; font-family: var(--caps); font-weight: 400; font-size: 30px; letter-spacing: .01em; color: #efe2c2; }
+.lede { margin: 2px 0 20px; max-width: 62ch; color: #a99c82; font-style: italic; }
+
+/* Controls ------------------------------------------------------------- */
+
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; margin-bottom: 18px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { padding: 0; margin-bottom: 4px; font-style: italic; font-size: 14px; color: #a99c82; }
+.seg { display: inline-flex; border: 1px solid #3a4a4e; border-radius: 3px; overflow: hidden; }
+.seg label { cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 5px 12px; font-size: 15px; color: #b9ad93; }
+.seg label + label span { border-left: 1px solid #3a4a4e; }
+.seg input:checked + span { background: #d9c690; color: var(--ink); }
+.seg input:focus-visible + span { outline: 2px solid #efe2c2; outline-offset: -3px; }
+button.replay {
+	font: inherit; font-size: 15px; padding: 5px 16px; cursor: pointer;
+	color: #efe2c2; background: transparent; border: 1px solid #6c5a36; border-radius: 3px;
+}
+button.replay:hover { background: #1c2a2e; }
+button.replay:focus-visible { outline: 2px solid #efe2c2; outline-offset: 2px; }
+
+/* The game behind the board -------------------------------------------- */
+
+.stage {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	min-height: 640px;
+	padding: 44px 20px;
+	border-radius: 4px;
+	overflow: hidden;
+	background:
+		radial-gradient(60% 40% at 22% 78%, rgba(214, 150, 70, .16), transparent 70%),
+		radial-gradient(120% 90% at 70% 12%, #35545c 0%, #1c2e35 46%, #0f191d 100%);
+}
+.board { display: flex; flex-direction: column; gap: 12px; width: min(372px, 100%); }
+.hint { margin: 14px 0 0; color: #8d8169; font-style: italic; font-size: 15px; }
+
+/* A drop: one leaf of the ledger --------------------------------------- */
+
+.card {
+	--n: 3; --cw: 58px; --rh: 30px;
+	position: relative;
+	color: var(--ink);
+	animation: cardIn .46s cubic-bezier(.16, 1, .3, 1) both;
+	outline: 0;
+}
+.card.raid { --rh: 24px; }
+.card.settled { animation: thud .24s .16s; }
+
+.paper {
+	position: absolute; inset: 0;
+	filter: url(#rough) drop-shadow(0 6px 14px rgba(0, 0, 0, .55));
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .1  .7 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .12  1.1 0 0 0 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+		radial-gradient(110% 80% at 28% 0%, #f3e6bf 0%, rgba(243, 230, 191, 0) 62%),
+		linear-gradient(176deg, #ead9aa, #dcc690 68%, #d0b67b);
+	box-shadow: inset 0 0 26px rgba(120, 84, 36, .45), inset 0 0 3px rgba(80, 52, 16, .6);
+}
+.card.folded:focus-visible .paper,
+.card:focus-visible .paper { box-shadow: inset 0 0 26px rgba(120, 84, 36, .45), inset 0 0 0 2px var(--wax); }
+
+.head {
+	position: relative;
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr) 38px;
+	gap: 11px;
+	align-items: center;
+	padding: 12px 16px 9px;
+}
+.icon {
+	width: 40px; height: 40px;
+	display: grid; place-items: center;
+	border: 2px solid var(--q);
+	background: radial-gradient(circle at 35% 28%, #4a4350, #16131a 72%);
+	box-shadow: inset 0 0 6px #000, 0 1px 0 rgba(255, 245, 215, .5);
+}
+.q-epic { --q: #a335ee; --qink: #63209c; }
+.q-rare { --q: #0070dd; --qink: #0b4c96; }
+
+.item {
+	font-family: var(--caps); font-size: 19px; line-height: 1.15;
+	color: var(--qink);
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.status { position: relative; height: 21px; overflow: hidden; font-style: italic; font-size: 15px; color: var(--sepia); }
+.status span { position: absolute; left: 0; top: 0; white-space: nowrap; animation: sayIn .36s var(--glide) both; }
+.status span.out { animation: sayOut .26s ease-in both; }
+.settled .status { color: var(--ink); }
+
+.corner { position: relative; width: 38px; height: 38px; display: grid; place-items: center; }
+.clock { font-size: 17px; color: var(--sepia); transition: opacity .25s; }
+.settled .clock { opacity: 0; }
+.seal {
+	position: absolute; inset: 2px;
+	border-radius: 47% 53% 50% 50% / 53% 47% 52% 48%;
+	background: radial-gradient(circle at 34% 28%, #cf4b38, var(--wax) 54%, #5a110c);
+	box-shadow: 0 2px 3px rgba(40, 10, 5, .55), inset 0 -2px 3px rgba(0, 0, 0, .35), inset 0 2px 2px rgba(255, 190, 170, .3);
+	opacity: 0;
+}
+.seal::before {
+	content: ""; position: absolute; inset: 6px; border-radius: 50%;
+	border: 1px solid rgba(50, 8, 4, .45);
+	box-shadow: 0 1px 0 rgba(255, 180, 160, .3);
+}
+.seal::after {
+	content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+	margin: -4px 0 0 -4px; rotate: 45deg;
+	background: #74160f;
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 180, 160, .4);
+}
+.seal.stamped { animation: seal .36s cubic-bezier(.2, 1.4, .4, 1) .08s both; }
+
+.rule { position: relative; height: 2px; margin: 0 16px; background: rgba(74, 52, 24, .2); }
+.drain { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transition: transform 1s linear, opacity .4s; }
+.settled .drain { opacity: 0; }
+
+/* The fold: the matrix closes into the heading once the roll is settled */
+.fold { position: relative; display: grid; grid-template-rows: 1fr; transition: grid-template-rows .55s var(--glide); }
+.fold-inner { min-height: 0; overflow: hidden; padding: 0 16px; }
+.fold-pad { padding-bottom: 12px; }
+.card.folded .fold { grid-template-rows: 0fr; }
+.card.folded:hover .fold, .card.folded:focus .fold { grid-template-rows: 1fr; }
+.card.folded .rule { opacity: 0; transition: opacity .4s; }
+.card.folded:hover .rule, .card.folded:focus .rule { opacity: 1; }
+
+/* The matrix ----------------------------------------------------------- */
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n), var(--cw)); align-items: center; }
+.grid > :nth-child(even) { background: rgba(74, 52, 24, .055); }
+
+.cols { border-bottom: 3px double var(--rule); }
+.cols span { padding: 7px 0 3px; text-align: center; font-style: italic; font-size: 14px; line-height: 1.2; color: var(--sepia); }
+
+.rows { position: relative; transition: height .5s var(--glide); }
+
+.band {
+	position: absolute; left: -10px; right: -10px; top: 0; height: var(--rh);
+	opacity: 0;
+	background: linear-gradient(90deg, rgba(184, 137, 43, 0), rgba(184, 137, 43, .2) 10%, rgba(184, 137, 43, .2) 90%, rgba(184, 137, 43, 0));
+	transition: translate .5s var(--glide), opacity .35s;
+	overflow: hidden;
+}
+.band.on { opacity: 1; }
+.band.won { background: linear-gradient(90deg, rgba(196, 150, 50, 0), rgba(214, 170, 66, .5) 10%, rgba(214, 170, 66, .5) 90%, rgba(196, 150, 50, 0)); }
+.band.won::after {
+	content: ""; position: absolute; inset: 0; translate: -100% 0;
+	background: linear-gradient(100deg, transparent 30%, rgba(255, 248, 215, .85) 50%, transparent 70%);
+	animation: sweep .9s ease-out .15s forwards;
+}
+
+.row {
+	position: absolute; left: 0; right: 0; top: 0; height: var(--rh);
+	border-bottom: 1px dotted rgba(74, 52, 24, .32);
+	transition: translate .5s var(--glide), opacity .45s;
+}
+.row.enter { animation: rowIn .4s var(--glide) both; }
+.row.lost { opacity: .42; }
+.row.hidden { opacity: 0; }
+
+.who { display: flex; align-items: center; gap: 8px; min-width: 0; height: 100%; padding-left: 2px; font-size: 17px; transition: opacity .4s; }
+.raid .who { font-size: 15px; }
+.pending .who { opacity: .48; }
+.pip { flex: none; width: 6px; height: 15px; border-radius: 1px; border: 1px solid rgba(46, 33, 20, .6); }
+.raid .pip { height: 12px; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small { font-style: italic; font-size: 13px; color: var(--sepia); }
+
+.cell { position: relative; height: 100%; display: grid; place-items: center; }
+.num { font-weight: 400; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; animation: ink .42s cubic-bezier(.2, 1.3, .4, 1) both; }
+.raid .num { font-size: 17px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); animation: ink .36s cubic-bezier(.2, 1.3, .4, 1) both; }
+.dash { width: 16px; height: 2px; border-radius: 1px; background: var(--sepia); transform-origin: left; animation: stroke .3s ease-out both; }
+.blot {
+	position: absolute; width: 30px; height: 30px; border-radius: 50%; pointer-events: none;
+	background: radial-gradient(circle, rgba(46, 33, 20, .4), rgba(46, 33, 20, 0) 68%);
+	animation: blot .62s ease-out forwards;
+}
+.ring { position: absolute; width: 54px; height: 32px; pointer-events: none; animation: ring .34s cubic-bezier(.2, 1.4, .4, 1) .1s both; }
+.raid .ring { width: 48px; height: 28px; }
+.ring svg { display: block; width: 100%; height: 100%; }
+
+.sweepbox { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: none !important; }
+.sweepbox i {
+	position: absolute; inset: 0; translate: -100% 0;
+	background: linear-gradient(100deg, transparent 25%, rgba(255, 247, 215, .7) 50%, transparent 75%);
+	animation: sweep .7s ease-out forwards;
+}
+
+.foot { min-height: 0; padding-top: 6px; font-style: italic; font-size: 14px; color: var(--sepia); }
+.foot:empty { display: none; }
+
+/* Motion: only fade, slide, scale and turn, which the game client can do */
+@keyframes cardIn { from { opacity: 0; transform: translateX(28px); } }
+@keyframes thud { 40% { transform: translateY(2px); } }
+@keyframes rowIn { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes ink { from { opacity: 0; transform: scale(1.55); } }
+@keyframes stroke { from { opacity: 0; transform: scaleX(0); } }
+@keyframes blot { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes sweep { to { translate: 100% 0; } }
+@keyframes sayIn { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sayOut { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes ring { from { opacity: 0; transform: scale(1.7) rotate(-14deg); } to { opacity: 1; transform: scale(1) rotate(-4deg); } }
+@keyframes seal {
+	0% { opacity: 0; transform: scale(1.9) rotate(-24deg); }
+	60% { opacity: 1; transform: scale(.94) rotate(-8deg); }
+	100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+	<h1>Roll Call ledger</h1>
+	<p class="lede">Each drop is a leaf of parchment. Players down the side, choices across the top, and every roll inked into its square as it lands.</p>
+
+	<div class="controls">
+		<fieldset>
+			<legend>Group</legend>
+			<div class="seg">
+				<label><input type="radio" name="group" value="party" checked><span>Party of 5</span></label>
+				<label><input type="radio" name="group" value="raid"><span>Raid of 20</span></label>
+			</div>
+		</fieldset>
+		<fieldset>
+			<legend>Choices</legend>
+			<div class="seg">
+				<label><input type="radio" name="cols" value="3" checked><span>Need, Greed, Pass</span></label>
+				<label><input type="radio" name="cols" value="5"><span>With Off-spec and Transmog</span></label>
+			</div>
+		</fieldset>
+		<fieldset>
+			<legend>Rolls are shown</legend>
+			<div class="seg">
+				<label><input type="radio" name="reveal" value="live" checked><span>As each player rolls</span></label>
+				<label><input type="radio" name="reveal" value="end"><span>All at the end</span></label>
+			</div>
+		</fieldset>
+		<button class="replay" type="button" id="replay">Play again</button>
+	</div>
+
+	<div class="stage"><div class="board" id="board"></div></div>
+	<p class="hint">A settled drop folds down to its heading. Hover it to open the page again.</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<filter id="rough" x="-4%" y="-6%" width="108%" height="112%">
+		<feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="4" result="t"/>
+		<feDisplacementMap in="SourceGraphic" in2="t" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+	</filter>
+</svg>
+
+<script>
+const CLASS = {
+	WARRIOR: '#C69B6D', PALADIN: '#F48CBA', HUNTER: '#AAD372', ROGUE: '#FFF468', PRIEST: '#FFFFFF',
+	DEATHKNIGHT: '#C41E3A', SHAMAN: '#0070DD', MAGE: '#3FC7EB', WARLOCK: '#8788EE', MONK: '#00FF98',
+	DRUID: '#FF7C0A', DEMONHUNTER: '#A330C9', EVOKER: '#33937F',
+};
+const RANK = { need: 1, off: 2, mog: 3, greed: 4, pass: 9 };
+const LABEL = { need: 'Need', off: 'Off-spec', mog: 'Transmog', greed: 'Greed', pass: 'Pass' };
+const HEAD = { need: 'Need', off: 'Off', mog: 'Mog', greed: 'Greed', pass: 'Pass' };
+const CAP = 10; // most rows a raid leaf shows before the rest are counted in the footer
+
+const ICONS = {
+	ring: '<svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="none" stroke="#e8c66a" stroke-width="3"/><path d="M16 4l4.5 5-4.5 4.5L11.5 9z" fill="#b48cf2"/></svg>',
+	cloak: '<svg width="30" height="30" viewBox="0 0 32 32"><path d="M10 6h12l5 21H5z" fill="#4f86c6"/><path d="M12 6h8l-4 6z" fill="#d9c27a"/></svg>',
+	sword: '<svg width="30" height="30" viewBox="0 0 32 32"><path d="M22 4h6v6L14 24l-6-6z" fill="#cfd6dc"/><path d="M6 19l7 7M5 27l4-4" stroke="#d2a23c" stroke-width="3" stroke-linecap="round"/></svg>',
+};
+const RING = '<svg viewBox="0 0 60 34"><path d="M9 19C7 9 20 4 33 5s21 6 19 14-13 11-25 11S6 26 9 15c2-6 10-9 19-10" fill="none" stroke="#8c1f17" stroke-width="2" stroke-linecap="round"/></svg>';
+
+const FIVE = [
+	{ name: 'Brakka', cls: 'WARRIOR' },
+	{ name: 'Peavers', cls: 'DRUID', self: true },
+	{ name: 'Tov', cls: 'PALADIN' },
+	{ name: 'Selwyn', cls: 'MAGE' },
+	{ name: 'Ilka', cls: 'ROGUE' },
+];
+const PARTY = [
+	{
+		item: 'Band of the Sunken Vow', quality: 'epic', icon: 'ring', seconds: 60, start: 300, roster: FIVE,
+		events: [
+			{ t: 900, name: 'Tov', choice: 'greed', roll: 41 },
+			{ t: 1750, name: 'Brakka', choice: 'need', roll: 87 },
+			{ t: 2550, name: 'Ilka', choice: 'pass' },
+			{ t: 3400, name: 'Peavers', choice: 'off', roll: 62 },
+			{ t: 4400, name: 'Selwyn', choice: 'pass' },
+		],
+	},
+	{
+		item: 'Tidewoven Mantle', quality: 'rare', icon: 'cloak', seconds: 60, start: 1700, roster: FIVE,
+		events: [
+			{ t: 700, name: 'Brakka', choice: 'pass' },
+			{ t: 1500, name: 'Selwyn', choice: 'mog', roll: 73 },
+			{ t: 2400, name: 'Peavers', choice: 'greed', roll: 91 },
+			{ t: 3300, name: 'Tov', choice: 'pass' },
+			{ t: 4300, name: 'Ilka', choice: 'greed', roll: 18 },
+		],
+	},
+];
+
+const TWENTY = [
+	['Tov', 'PALADIN', 'greed', 41], ['Dusk', 'PRIEST', 'pass'], ['Brakka', 'WARRIOR', 'need', 87],
+	['Ilka', 'ROGUE', 'pass'], ['Liri', 'HUNTER', 'mog', 66], ['Selwyn', 'MAGE', 'pass'],
+	['Kesh', 'DEATHKNIGHT', 'need', 34], ['Vale', 'EVOKER', 'pass'], ['Maren', 'SHAMAN', 'greed', 77],
+	['Thessa', 'WARLOCK', 'pass'], ['Orrin', 'WARRIOR', 'need', 71], ['Grum', 'MONK', 'pass'],
+	['Hask', 'PALADIN', 'off', 48], ['Peavers', 'DRUID', 'need', 62, true], ['Pell', 'PRIEST', 'pass'],
+	['Rowan', 'HUNTER', 'pass'], ['Nyx', 'DEMONHUNTER', 'greed', 60], ['Sable', 'ROGUE', 'pass'],
+	['Wick', 'DEATHKNIGHT', 'need', 55], ['Ume', 'MAGE', 'pass'],
+];
+const RAID = [{
+	item: 'Greatblade of the Drowned King', quality: 'epic', icon: 'sword', seconds: 90, start: 300,
+	roster: TWENTY.map(([name, cls, , , self]) => ({ name, cls, self })),
+	events: TWENTY.map(([name, , choice, roll], i) => ({ t: 700 + i * 340, name, choice, roll })),
+}];
+
+const board = document.getElementById('board');
+const opts = { group: 'party', cols: 3, reveal: 'live' };
+let timers = [], ticks = [];
+
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+const every = (ms, fn) => { const id = setInterval(fn, ms); ticks.push(id); return id; };
+const h = (tag, cls, html) => {
+	const e = document.createElement(tag);
+	if (cls) e.className = cls;
+	if (html != null) e.innerHTML = html;
+	return e;
+};
+
+function columns() {
+	const all = opts.cols === 5 ? ['need', 'off', 'mog', 'greed', 'pass'] : ['need', 'greed', 'pass'];
+	// A raid counts its passes in the footer instead of giving each one a row.
+	return opts.group === 'raid' ? all.filter(c => c !== 'pass') : all;
+}
+function fold(choice) {
+	if (opts.cols === 5) return choice;
+	return choice === 'off' ? 'need' : choice === 'mog' ? 'greed' : choice;
+}
+
+function open(def) {
+	const raid = opts.group === 'raid';
+	const cols = columns();
+	const d = {
+		def, cols, raid, seq: 0, done: false, left: def.seconds, said: null,
+		revealed: opts.reveal === 'live',
+		players: def.roster.map(r => ({ ...r, choice: null, roll: null, row: null })),
+	};
+	const card = d.card = h('article', `card q-${def.quality}${raid ? ' raid' : ''}`);
+	card.tabIndex = 0;
+	card.style.setProperty('--n', cols.length);
+	card.style.setProperty('--cw', cols.length > 3 ? '44px' : '58px');
+	card.innerHTML = `
+		<div class="paper"></div>
+		<header class="head">
+			<div class="icon">${ICONS[def.icon]}</div>
+			<div><div class="item">${def.item}</div><div class="status"></div></div>
+			<div class="corner"><span class="clock">${def.seconds}</span><div class="seal"></div></div>
+		</header>
+		<div class="rule"><i class="drain"></i></div>
+		<div class="fold"><div class="fold-inner"><div class="fold-pad">
+			<div class="cols grid"><span></span>${cols.map(c => `<span>${HEAD[c]}</span>`).join('')}</div>
+			<div class="rows"><div class="band"></div></div>
+			<div class="foot"></div>
+		</div></div></div>`;
+	for (const key of ['rows', 'band', 'foot', 'status', 'clock', 'drain', 'seal']) d[key] = card.querySelector('.' + key);
+	if (!raid) d.players.forEach(p => addRow(d, p));
+	board.append(card);
+	layout(d);
+
+	every(1000, () => {
+		if (d.done || d.left <= 0) return;
+		d.left--;
+		d.clock.textContent = d.left;
+		d.drain.style.transform = `scaleX(${d.left / def.seconds})`;
+	});
+	def.events.forEach(e => at(e.t, () => answer(d, e)));
+	at(def.events[def.events.length - 1].t + 900, () => settle(d));
+}
+
+function addRow(d, p) {
+	const row = p.row = h('div', `row grid pending${p.self ? ' self' : ''}${d.raid ? ' enter' : ''}`);
+	row.append(h('span', 'who',
+		`<i class="pip" style="background:${CLASS[p.cls]}"></i><span class="name">${p.name}</span>${p.self ? '<small>you</small>' : ''}`));
+	p.cells = {};
+	for (const c of d.cols) row.append(p.cells[c] = h('span', 'cell'));
+	d.rows.append(row);
+}
+
+function spin(el, final) {
+	let n = 0;
+	el.textContent = 1 + Math.floor(Math.random() * 99);
+	const id = every(45, () => {
+		if (++n > 6) { clearInterval(id); el.textContent = final; return; }
+		el.textContent = 1 + Math.floor(Math.random() * 99);
+	});
+}
+function inkNumber(cell, roll) {
+	cell.append(h('i', 'blot'));
+	const n = h('b', 'num');
+	cell.append(n);
+	spin(n, roll);
+}
+function sweep(row) {
+	const s = h('span', 'sweepbox', '<i></i>');
+	s.addEventListener('animationend', () => s.remove());
+	row.append(s);
+}
+
+function answer(d, e) {
+	const p = d.players.find(x => x.name === e.name);
+	p.choice = fold(e.choice);
+	p.roll = e.roll ?? null;
+	p.seq = d.seq++;
+	if (p.choice === 'pass' && d.raid) return layout(d);
+	if (!p.row) addRow(d, p);
+	p.row.classList.remove('pending');
+	const cell = p.cells[p.choice];
+	if (p.choice === 'pass') cell.append(h('i', 'dash'));
+	else if (d.revealed) inkNumber(cell, p.roll);
+	else { cell.append(h('i', 'blot')); cell.append(h('i', 'dot')); }
+	sweep(p.row);
+	layout(d);
+}
+
+// Everyone who wants the item, best claim first.
+function wanting(d) {
+	return d.players
+		.filter(p => p.choice && p.choice !== 'pass')
+		.sort((a, b) => RANK[a.choice] - RANK[b.choice] || (d.revealed ? b.roll - a.roll : a.seq - b.seq));
+}
+
+function say(d, text) {
+	if (d.said === text) return;
+	d.said = text;
+	for (const old of d.status.children) {
+		old.classList.add('out');
+		old.addEventListener('animationend', () => old.remove());
+	}
+	d.status.append(h('span', '', text));
+}
+
+function layout(d) {
+	const rh = d.raid ? 24 : 30;
+	const ranked = wanting(d);
+	const shown = d.raid ? ranked.slice(0, CAP) : d.players;
+	for (const p of d.players) {
+		if (!p.row) continue;
+		const i = shown.indexOf(p);
+		p.row.style.translate = `0 ${Math.max(i, 0) * rh}px`;
+		p.row.classList.toggle('hidden', i < 0);
+	}
+	d.rows.style.height = shown.length * rh + 'px';
+
+	const lead = d.revealed ? ranked[0] : null;
+	if (lead) {
+		const y = `0 ${shown.indexOf(lead) * rh}px`;
+		if (!d.band.classList.contains('on')) {
+			d.band.style.transition = 'none';
+			d.band.style.translate = y;
+			d.band.offsetWidth;
+			d.band.style.transition = '';
+			d.band.classList.add('on');
+		} else d.band.style.translate = y;
+	}
+
+	const answered = d.players.filter(p => p.choice).length;
+	const waiting = d.players.length - answered;
+	if (d.raid) {
+		const passed = d.players.filter(p => p.choice === 'pass').length;
+		const more = ranked.length - shown.length;
+		const parts = [];
+		if (more > 0) parts.push(`${more} more rolled`);
+		if (passed) parts.push(`${passed} passed`);
+		if (waiting) parts.push(`${waiting} yet to answer`);
+		d.foot.textContent = parts.join(', ');
+	}
+	if (!d.done) say(d, waiting ? `${answered} of ${d.players.length} ${answered === 1 ? 'has' : 'have'} answered` : 'Everyone has answered');
+}
+
+function settle(d) {
+	if (d.revealed) return crown(d);
+	// Rolls were held back: ink them in one after another, re-sort, then call it.
+	const order = d.raid ? wanting(d).slice(0, CAP) : d.players.filter(p => p.choice && p.choice !== 'pass');
+	order.forEach((p, i) => at(i * 120, () => {
+		const cell = p.cells[p.choice];
+		cell.querySelector('.dot')?.remove();
+		inkNumber(cell, p.roll);
+	}));
+	at(order.length * 120 + 520, () => { d.revealed = true; layout(d); });
+	at(order.length * 120 + 1200, () => crown(d));
+}
+
+function crown(d) {
+	d.done = true;
+	const win = wanting(d)[0];
+	d.card.classList.add('settled');
+	for (const p of d.players) if (p.row) p.row.classList.add(p === win ? 'win' : 'lost');
+	if (win) {
+		d.band.classList.add('won');
+		win.cells[win.choice].append(h('span', 'ring', RING));
+		d.seal.classList.add('stamped');
+		say(d, `${win.self ? 'You won it' : 'Won by ' + win.name}, ${LABEL[win.choice]} ${win.roll}`);
+	} else say(d, 'Everyone passed');
+	at(4200, () => d.card.classList.add('folded'));
+}
+
+function run() {
+	timers.forEach(clearTimeout);
+	ticks.forEach(clearInterval);
+	timers = []; ticks = [];
+	board.replaceChildren();
+	for (const def of opts.group === 'raid' ? RAID : PARTY) at(def.start, () => open(def));
+}
+
+document.querySelector('.controls').addEventListener('change', e => {
+	const { name, value } = e.target;
+	opts[name] = name === 'cols' ? Number(value) : value;
+	run();
+});
+document.getElementById('replay').addEventListener('click', run);
+run();
+</script>
+</body>
+</html>
