@@ -121,7 +121,8 @@ local History = {}
 
 local STATE_FROM_ENUM = {}
 do
-    local S = Enum and Enum.EncounterLootDropRollState
+    local enum = _G.Enum
+    local S = enum and enum.EncounterLootDropRollState
     if S then
         if S.NeedMainSpec then STATE_FROM_ENUM[S.NeedMainSpec] = "need" end
         if S.NeedOffSpec then STATE_FROM_ENUM[S.NeedOffSpec] = "offspec" end
@@ -189,7 +190,7 @@ end
 
 function History:Start(board)
     local events = PeaversCommons.Events
-    local api = C_LootHistory
+    local api = _G.C_LootHistory
 
     events:RegisterEvent("LOOT_HISTORY_UPDATE_DROP", function(_, encounterID, lootListID)
         encounterID, lootListID = Plain(encounterID), Plain(lootListID)
@@ -308,7 +309,8 @@ end
 --------------------------------------------------------------------------------
 
 function Sources.Mode()
-    if C_LootHistory and C_LootHistory.GetSortedInfoForDrop then return "history" end
+    local api = _G.C_LootHistory
+    if api and api.GetSortedInfoForDrop then return "history" end
     return "chat"
 end
 
